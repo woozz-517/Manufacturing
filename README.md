@@ -1,43 +1,107 @@
-# ManufacturingInspection
+<h1 align="center">🔍 ManufacturingInspection</h1>
 
-**전자 부품 영상 검사·분류 시스템**
+<p align="center"><strong>전자 부품 영상 검사·자동 분류 시스템</strong></p>
 
-6인 팀 · C++ OpenCV, C# ASP.NET Core, MySQL, Raspberry Pi
+<p align="center"><img alt="C++" src="https://img.shields.io/badge/C%2B%2B-00599C?style=flat&amp;logo=cplusplus&amp;logoColor=white"> <img alt="OpenCV" src="https://img.shields.io/badge/OpenCV-5150BA?style=flat&amp;logo=opencv&amp;logoColor=white"> <img alt="ASP.NET Core" src="https://img.shields.io/badge/ASP.NET%20Core-512BD4?style=flat&amp;logo=dotnet&amp;logoColor=white"> <img alt="MySQL" src="https://img.shields.io/badge/MySQL-336884?style=flat&amp;logo=mysql&amp;logoColor=white"> <img alt="Raspberry Pi" src="https://img.shields.io/badge/Raspberry%20Pi-A22846?style=flat&amp;logo=raspberrypi&amp;logoColor=white"> <img alt="Flask" src="https://img.shields.io/badge/Flask-303641?style=flat&amp;logo=flask&amp;logoColor=white"></p>
 
-[프로젝트 목록](https://github.com/woozz-517) · [내 담당](#내-담당) · [설계와 검증](#설계와-검증)
+<p align="center">2026.10.16 – 10.28 · 6인 팀 · 측면 비전 검사, 결과 API, Raspberry Pi 배포</p>
 
-## 시연
+<p align="center"><a href="https://github.com/woozz-517">프로젝트 목록</a> · <a href="#demo">시연</a> · <a href="#role">담당 업무</a> · <a href="#design">설계</a> · <a href="#checks">검증</a> · <a href="#run">실행</a></p>
 
-![우측 카메라에서 11번과 14번 핀의 누락을 검출한 MFC 운전 화면](docs/images/mfc-pin-defect.png)
+칩과 카메라 모듈을 컨베이어로 이송하며 상단과 양쪽 측면을 촬영합니다. 부품을 분류한 뒤에도 **어느 핀이 누락됐고 어떤 사진을 근거로 판정했는지** 검사 이력에서 다시 확인할 수 있습니다.
 
-상단·좌측·우측 카메라 결과를 한 화면에 표시합니다. 우측 영상의 빨간 상자는 MCP3008의 11번·14번 누락 핀을 가리킵니다.
+<a name="demo"></a>
 
-[장비 사진](docs/images/hardware.jpg) · [정상 판정 화면](docs/images/mfc-pass.png) · [Flask 검사 이력](docs/images/flask-history.png)
+## 🎬 시연
 
-## 내 담당
+<table>
+<tr>
+<td width="50%" align="center"><a href="docs/images/mfc-pass.png"><img src="docs/images/mfc-pass.png" alt="정상 판정 화면" width="100%"></a></td>
+<td width="50%" align="center"><a href="docs/images/mfc-pin-defect.png"><img src="docs/images/mfc-pin-defect.png" alt="MCP3008 우측 11번·14번 핀 누락" width="100%"></a></td>
+</tr>
+<tr><td align="center">정상 판정 화면</td><td align="center">MCP3008 우측 11번·14번 핀 누락</td></tr>
+</table>
 
-- **측면 핀 검사**를 구현했습니다. 좌우 영상에서 핀의 중심과 번호를 찾고, 판정 근거를 확인할 수 있도록 결과 영상에 번호와 누락 위치를 표시했습니다. [OpenCV 검사 코드](vision/runtime/side_inspection/inspection.cpp)
-- **검사 결과 저장·조회 API**를 작성했습니다. 검사 회차와 카메라별 결과, 불량 상세, 이미지 경로를 연결하고 MFC와 Flask가 같은 결과를 조회하도록 구성했습니다. [저장 서비스](server/api/src/Manufacturing.Server/Services/InspectionSubmissionSaveService.cs)
-- **Raspberry Pi 배포**를 맡았습니다. ARM64 API와 Flask 의존성을 USB 설치 묶음으로 구성하고, 설치·환경 설정과 systemd 서비스 등록을 자동화했습니다. [Pi 배포 도구](server/pi_migration/)
+시연 화면의 빨간 상자는 누락으로 판단한 핀의 예상 위치입니다. 상단 영상은 부품 종류와 외관을 확인하고, 좌우 영상은 핀의 배열을 검사합니다.
 
-## 설계와 검증
+<table>
+<tr>
+<td width="50%" align="center"><a href="https://raw.githubusercontent.com/woozz-517/woozz-517/main/images/manufacturing-line-overview.jpg"><img src="https://raw.githubusercontent.com/woozz-517/woozz-517/main/images/manufacturing-line-overview.jpg" alt="카메라·컨베이어·분류함의 전체 배치" width="100%"></a></td>
+<td width="50%" align="center"><a href="docs/images/flask-history.png"><img src="docs/images/flask-history.png" alt="Flask에서 조회한 검사 이력" width="100%"></a></td>
+</tr>
+<tr><td align="center">카메라·컨베이어·분류함의 전체 배치</td><td align="center">Flask에서 조회한 검사 이력</td></tr>
+</table>
 
-### 핀 위치 보정과 보류 판정
+<a name="role"></a>
 
-핀 밝기, 주변 대비, 핀 시작점과 줄기 형태를 함께 확인합니다. 일정한 핀 간격과 부품 몸통 양 끝을 이용해 회전·배율 차이와 끝 핀 누락에 따른 번호 밀림을 보정합니다. 검출 근거가 부족한 경우 검사 결과를 보류합니다.
+## 👨‍💻 담당 업무
 
-### 재전송에 따른 중복 저장 방지
+| 영역 | 구현 내용 | 코드 |
+| --- | --- | --- |
+| 측면 영상 검사 | 기울기와 배율을 보정하고 핀 번호, 누락 위치, 판정 근거를 영상에 표시 | [OpenCV 검사](vision/runtime/side_inspection/inspection.cpp) |
+| 결과 저장·조회 | 검사 회차에 카메라별 결과·불량 상세·사진 경로를 연결하고 MFC와 Flask에 목록 및 CSV 조회 API 제공 | [저장 서비스](server/api/src/Manufacturing.Server/Services/InspectionSubmissionSaveService.cs) · [조회 API](server/api/src/Manufacturing.Server/Controllers/) |
+| Raspberry Pi 배포 | API·Flask·MySQL을 Pi로 이전하고 ARM64 설치 묶음, 환경 설정과 서비스 등록 자동화 | [배포 도구](server/pi_migration/) |
 
-API는 검사 ID와 요청 ID, JSON·이미지의 SHA-256 지문을 대조합니다. 동일 요청은 기존 결과인 `ALREADY_SAVED`로 응답하고, 같은 ID로 다른 내용이 들어오면 `409 Conflict`를 반환합니다. 사진은 파일로 저장하고, 회차·판정·이미지 경로는 MySQL 트랜잭션으로 기록합니다.
+<a name="design"></a>
 
-### 시스템 구성과 검증
+## ⚙️ 설계와 문제 해결
 
-- **Windows 검사 PC**에서 상단 YOLO와 측면 OpenCV 검사를 실행합니다. Arduino Mega가 센서와 컨베이어·서보를 제어하며, Pi의 ASP.NET Core API가 검사 결과를 저장하고 MFC 및 Flask 조회 요청을 처리합니다.
-- **검사 경로**는 상단·측면 카메라 결과와 미인식·보류 처리를 확인합니다. [파이프라인 시험](integration/pc/tests/pipeline_checks.cpp)
-- **저장 경로**는 요청 재전송과 중복 응답을 확인합니다. [API 연동 시험](integration/pc/tests/run_server_upload_checks.py)
-- **Pi 설정**은 설정 파일 보존, DB 연결 문자열, 서비스 구성 등을 확인하는 단위 테스트 13건을 통과했습니다. [Pi 설정 테스트](server/pi_migration/tests/test_pi_setup.py)
+### 검사와 이력 조회를 연결하는 구조
 
-## 실행 방법
+```mermaid
+flowchart TD
+    A["상단 카메라 · YOLO"] --> C["Windows 검사 PC"]
+    B["좌우 카메라 · OpenCV"] --> C
+    C --> D["Arduino Mega · 컨베이어와 분류 장치"]
+    C -->|"검사 결과와 사진"| E["Raspberry Pi · ASP.NET Core"]
+    E --> F["MySQL · 판정과 파일 경로"]
+    E --> G["이미지 파일"]
+    H["MFC 현장 화면"] <-->|API| E
+    I["Flask 조회 웹"] <-->|API| E
+```
+
+현장에서는 세 카메라의 판정을 함께 보고, 사무실에서는 같은 검사 ID로 사진과 이력을 조회합니다. 누적된 검사 결과는 불량률에 따른 공정 점검 알림에도 사용합니다.
+
+### 끝 핀이 빠지면 번호가 밀리는 문제
+
+첫 번째로 보이는 핀을 기준으로 번호를 붙이면 맨 끝 핀이 빠졌을 때 나머지 번호도 한 칸씩 어긋날 수 있습니다. 칩 몸통 양 끝과 핀 간격을 기준으로 예상 위치를 잡고, 주변 대비와 핀 시작점·줄기 형태를 함께 확인합니다. 반사광 때문에 밝게 보이는 부분을 걸러내고, 위치를 확정할 근거가 부족하면 판정을 보류합니다.
+
+### 저장 응답이 끊긴 뒤 같은 결과가 다시 들어오면
+
+사진은 파일로 보관하고 회차·판정·경로는 MySQL 트랜잭션으로 기록합니다. 재전송 시 검사 ID, 요청 ID와 JSON·이미지의 SHA-256 지문을 대조합니다.
+
+| 요청 | 처리 | 확인 기준 |
+| --- | --- | --- |
+| 같은 ID와 같은 내용 | `ALREADY_SAVED` 반환 | 기존 검사 1건 유지 |
+| 같은 ID와 다른 내용 | `409 Conflict` 반환 | 원본 보존, 충돌 자료를 검토 대상으로 분리 |
+
+<a name="checks"></a>
+
+## 🧪 검증과 한계
+
+- **검사 파이프라인** · [검사 시험 코드](integration/pc/tests/pipeline_checks.cpp)에서 상단·측면 결과와 미인식·보류 분기를 확인합니다.
+- **저장 일관성** · [API 연동 시험](integration/pc/tests/run_server_upload_checks.py#L190-L199)은 재전송과 충돌 처리 후에도 검사 레코드가 한 건인지 검사합니다.
+- **설치와 설정** · [Pi 설정 단위 시험](server/pi_migration/tests/test_pi_setup.py) 13건을 통과했습니다. 설치 파일 손상, 기존 설정 보존, DB 연결 문자열과 서비스 의존성을 검사합니다.
+
+화면의 두 사례는 개별 판정 결과입니다. 검출 성능을 평가하려면 조명과 기울기별로 정답이 표시된 영상을 모아 누락 핀을 놓친 비율과 정상 핀을 잘못 표시한 비율을 각각 측정해야 합니다.
+
+### 🗂️ 코드 구성
+
+| 경로 | 기술과 용도 |
+| --- | --- |
+| [vision](vision/) · [integration/pc](integration/pc/) | C++·OpenCV 측면 검사, YOLO 상단 검사 및 결과 통합 |
+| [mfc](mfc/) · [arduino](arduino/) | Windows 운전 화면과 센서·분류 장치 제어 |
+| [server/api](server/api/) · [server/database](server/database/) · [server/flask_app](server/flask_app/) | ASP.NET Core API, MySQL 스키마, Flask 이력 조회 |
+
+<a name="run"></a>
+
+## 🚀 실행 방법
+
+각 항목은 저장소 루트에서 시작합니다. 카메라 없이 설정 시험만 실행하려면 다음 명령을 사용합니다.
+
+```powershell
+python -m unittest discover -s server/pi_migration/tests
+```
 
 ### 검사 결과 API
 
