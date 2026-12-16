@@ -1,115 +1,41 @@
 # ManufacturingInspection
 
-[프로젝트 목록](https://github.com/woozz-517)
+**전자 부품 영상 검사·분류 시스템**
 
-**AI 비전 기반 제조 품질검사·분류 및 공정 점검 알림 시스템**
+6인 팀 · C++ OpenCV, C# ASP.NET Core, MySQL, Raspberry Pi
 
-컨베이어 위 전자 부품(MCP3008, 라즈베리파이 카메라 모듈)을 상단 YOLO와 측면 OpenCV로 검사해 분류하고, 검사 결과와 사진을 서버에 저장해 현장 HMI와 사무실 웹에서 같은 이력을 조회하는 시스템입니다.
+[프로젝트 목록](https://github.com/woozz-517) · [내 담당](#내-담당) · [설계와 검증](#설계와-검증)
 
-| 항목 | 내용 |
-| --- | --- |
-| 기간 | 2026.10.16 ~ 2026.10.28 |
-| 인원 | 6명 (MCU 공정 제어, MFC HMI, 분류 기구, YOLO 학습, OpenCV·서버 API, Flask·DB) |
-| 내 역할 | OpenCV 측면 핀 누락 검사, C# ASP.NET Core 검사 결과 API, Raspberry Pi 서버 이전 |
-| 언어 | C++, C#, Python |
-| 기술 | OpenCV, YOLO(ONNX), MFC, ASP.NET Core 8, Flask, MySQL 8, Arduino |
-| 하드웨어 | Windows 검사 PC, USB 카메라 3대(상단·좌·우), Arduino Mega 2560, Raspberry Pi 5, IR 센서·컨베이어·서보 |
+## 시연
 
-![장비 구성](docs/images/hardware.jpg)
+![우측 카메라에서 11번과 14번 핀의 누락을 검출한 MFC 운전 화면](docs/images/mfc-pin-defect.png)
 
-## 시스템 구성
+상단·좌측·우측 카메라 결과를 한 화면에 표시합니다. 우측 영상의 빨간 상자는 MCP3008의 11번·14번 누락 핀을 가리킵니다.
 
-```text
- USB 카메라 (TOP / LEFT / RIGHT)
-          │
- ┌────────┴──────────── Windows 검사 PC ────────────┐      USB Serial      ┌──────────────┐
- │ MFC HMI  ─ 운전 요청 · 결과 표시 · 이력 조회     │ ◀──────────────────▶ │ Arduino Mega │── 센서 · 컨베이어 · 서보
- │ 상단 YOLO ─ 제품 종류 · 라벨/렌즈 누락            │                      └──────────────┘
- │ 측면 OpenCV ─ MCP3008 핀 누락 (담당)              │
- └────────┬─────────────────────────────────────────┘
-          │ HTTP (JSON + PNG)
- ┌────────┴──────────── Raspberry Pi 5 ─────────────┐
- │ C# ASP.NET Core API (담당) ─ 검증 · 저장 · 조회    │ ◀── HTTP ── Flask 사무실 웹
- │ MySQL · 이미지 폴더                               │
- └──────────────────────────────────────────────────┘
-```
+[장비 사진](docs/images/hardware.jpg) · [정상 판정 화면](docs/images/mfc-pass.png) · [Flask 검사 이력](docs/images/flask-history.png)
 
-- 공정 상태 전이와 모터·서보 출력은 Arduino Mega만 결정합니다. PC와 웹은 장치를 직접 구동하지 않습니다.
-- MFC와 Flask는 DB에 직접 접근하지 않고 API를 거쳐 같은 검사 회차의 결과와 사진을 조회합니다.
+## 내 담당
 
-### 검사와 분류
+- **측면 핀 검사**를 구현했습니다. 좌우 영상에서 핀의 중심과 번호를 찾고, 판정 근거를 확인할 수 있도록 결과 영상에 번호와 누락 위치를 표시했습니다. [OpenCV 검사 코드](vision/runtime/side_inspection/inspection.cpp)
+- **검사 결과 저장·조회 API**를 작성했습니다. 검사 회차와 카메라별 결과, 불량 상세, 이미지 경로를 연결하고 MFC와 Flask가 같은 결과를 조회하도록 구성했습니다. [저장 서비스](server/api/src/Manufacturing.Server/Services/InspectionSubmissionSaveService.cs)
+- **Raspberry Pi 배포**를 맡았습니다. ARM64 API와 Flask 의존성을 USB 설치 묶음으로 구성하고, 설치·환경 설정과 systemd 서비스 등록을 자동화했습니다. [Pi 배포 도구](server/pi_migration/)
 
-| 제품 | 상단 YOLO | 측면 OpenCV |
-| --- | --- | --- |
-| MCP3008 | 제품 종류, 라벨 누락 | 좌·우 핀 누락 (1~8번, 9~16번) |
-| 카메라 모듈 | 제품 종류, 렌즈 누락 | 검사 대상 아님 |
+## 설계와 검증
 
-최종 판정은 불량 → 보류 → 정상 순으로 우선하며, 정상 2경로·보류 1경로·불량 3경로로 분류합니다.
+### 핀 위치 보정과 보류 판정
 
-![MFC 운전 화면 - 핀 누락 검출](docs/images/mfc-pin-defect.png)
+핀 밝기, 주변 대비, 핀 시작점과 줄기 형태를 함께 확인합니다. 일정한 핀 간격과 부품 몸통 양 끝을 이용해 회전·배율 차이와 끝 핀 누락에 따른 번호 밀림을 보정합니다. 검출 근거가 부족한 경우 검사 결과를 보류합니다.
 
-*우측 카메라에서 11·14번 핀 누락을 검출한 화면 (유효 핀 초록, 누락 빨강)*
+### 재전송에 따른 중복 저장 방지
 
-## 담당 부분
+API는 검사 ID와 요청 ID, JSON·이미지의 SHA-256 지문을 대조합니다. 동일 요청은 기존 결과인 `ALREADY_SAVED`로 응답하고, 같은 ID로 다른 내용이 들어오면 `409 Conflict`를 반환합니다. 사진은 파일로 저장하고, 회차·판정·이미지 경로는 MySQL 트랜잭션으로 기록합니다.
 
-### 1. OpenCV 측면 핀 누락 검사 (`vision/runtime/side_inspection`)
+### 시스템 구성과 검증
 
-- 핀 밝기 하나로 판정하지 않고 주변 배경과의 대비, 핀 시작점의 형태, 줄기를 함께 확인해 어두운 정상 핀과 반사점 오인식을 줄였습니다.
-- 일정한 핀 간격 패턴으로 핀 줄을 찾고, 회전과 가로·세로 배율을 따로 맞춰 카메라 각도와 제품 위치 차이에 대응했습니다.
-- 끝 핀이 비어 번호가 한 칸 밀릴 수 있는 경우 몸통 양끝 경계로 번호 기준을 다시 확인했습니다.
-- 근거가 부족하면 누락 번호를 단정하지 않고 **보류**로 판정합니다.
-- 결과 사진에 핀 번호와 유효/누락 표시를 그려 MFC와 서버가 같은 PNG를 사용합니다.
-
-### 2. 검사 결과·사진 저장 API (`server/api`)
-
-- ASP.NET Core 8, `Controller → Service → Repository` 구조, MySqlConnector 사용
-- 검사 PC가 보낸 JSON과 TOP·LEFT·RIGHT PNG를 받아 필수 항목, 카메라 채널·제품·판정 관계, 진행 중인 작업과의 연결을 검증합니다.
-- 사진은 서버 이미지 폴더에, 검사 회차·채널별 결과·불량 상세·이미지 경로는 MySQL에 하나의 트랜잭션으로 저장합니다.
-- **동일 요청 중복 저장 방지**: 검사 ID·요청 ID와 JSON·이미지 내용의 SHA-256 지문을 비교해 같은 요청이 다시 오면 기존 저장 결과(`ALREADY_SAVED`)를 돌려주고, 같은 ID인데 내용이 다르면 `409 Conflict`로 거부합니다.
-- 미인식 제품과 보류 상태를 정상으로 바꾸지 않고 원래 채널 결과와 사진을 그대로 조회할 수 있게 했습니다.
-- MFC 요청에 맞춘 최근 50건 목록, Flask 요청에 맞춘 기간·조건 검색과 CSV 내보내기를 추가했습니다.
-
-| 기능 | 엔드포인트 |
-| --- | --- |
-| 검사 결과·사진 저장 | `POST /api/v1/inspection-submissions` |
-| 저장 전 검증 | `POST /api/v1/inspection-submissions/validate` |
-| MFC 최근·최신·회차 상세·사진 | `GET /api/v1/mfc/inspections/recent`, `/latest`, `/{passageId}`, `GET /api/v1/mfc/images/{resultId}` |
-| 기간·조건 검색, CSV | `GET /api/v1/passages`, `GET /api/v1/passages/export.csv` |
-| 기간 통계 | `GET /api/v1/statistics/inspections` |
-| 품질 알림 | `GET /api/v1/quality/summary`, `/alerts` |
-| 작업 지시 | `POST /api/v1/work-orders/start`, `/{id}/finish` |
-| 상태 확인 | `GET /api/v1/health`, `GET /api/v1/database/health` |
-
-### 3. Raspberry Pi 서버 이전 (`server/pi_migration`)
-
-- API를 `linux-arm64` self-contained로 빌드하고 Flask 의존성과 함께 USB 설치 묶음을 만듭니다. (`build_usb_bundle.ps1`)
-- Pi에서는 `pi_setup.py`로 설치 경로·DB 접속·이미지 경로를 설정하고 API·웹을 systemd 서비스로 등록합니다.
-- 검사 프로그램은 PC에, API·DB·웹은 Pi에 두고 PC와 Pi의 설정·이미지 경로를 분리했습니다.
-
-| 사무실 웹 (Flask) | 정상 판정 화면 |
-| --- | --- |
-| ![Flask 검사 현황](docs/images/flask-history.png) | ![MFC 정상 판정](docs/images/mfc-pass.png) |
-
-## 폴더 구조
-
-```text
-ManufacturingInspection/
-├── arduino/                  # Arduino Mega 공정 제어 (메인·보조 컨베이어, 비상정지, 온습도)
-├── sorting/                  # 보조 분류 기구 시험 코드
-├── vision/
-│   ├── runtime/side_inspection/   # OpenCV 측면 핀 검사 (담당)
-│   ├── runtime/automatic/         # 자동 검사 흐름, YOLO 상단 검사, 결과 전송
-│   └── top_yolo/                  # YOLO 학습 스크립트, 클래스 정의
-├── integration/pc/           # 검사 PC 파이프라인 (촬영 → 검사 → 업로드, 미전송 보관·재전송)
-├── mfc/                      # MFC 현장 HMI
-├── server/
-│   ├── api/                  # C# ASP.NET Core 검사 결과 API (담당)
-│   ├── database/             # MySQL 스키마
-│   ├── flask_app/            # 사무실 조회 웹
-│   └── pi_migration/         # Raspberry Pi 이전 도구 (담당)
-├── tests/                    # Arduino 로직 호스트 테스트
-└── docs/images/
-```
+- **Windows 검사 PC**에서 상단 YOLO와 측면 OpenCV 검사를 실행합니다. Arduino Mega가 센서와 컨베이어·서보를 제어하며, Pi의 ASP.NET Core API가 검사 결과를 저장하고 MFC 및 Flask 조회 요청을 처리합니다.
+- **검사 경로**는 상단·측면 카메라 결과와 미인식·보류 처리를 확인합니다. [파이프라인 시험](integration/pc/tests/pipeline_checks.cpp)
+- **저장 경로**는 요청 재전송과 중복 응답을 확인합니다. [API 연동 시험](integration/pc/tests/run_server_upload_checks.py)
+- **Pi 설정**은 설정 파일 보존, DB 연결 문자열, 서비스 구성 등을 확인하는 단위 테스트 13건을 통과했습니다. [Pi 설정 테스트](server/pi_migration/tests/test_pi_setup.py)
 
 ## 실행 방법
 
