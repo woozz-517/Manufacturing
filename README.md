@@ -6,7 +6,7 @@
 
 <p align="center">2026.10.16 – 10.28 · 6인 팀 · 측면 비전 검사, 결과 API, Raspberry Pi 배포</p>
 
-<p align="center"><a href="https://github.com/woozz-517">프로젝트 목록</a> · <a href="#demo">시연</a> · <a href="#role">담당 업무</a> · <a href="#design">설계</a> · <a href="#checks">검증</a> · <a href="#run">실행</a></p>
+<p align="center"><a href="https://github.com/woozz-517">프로젝트 목록</a> · <a href="#demo">시연</a> · <a href="#role">담당 업무</a> · <a href="#history">개발 이력</a> · <a href="#design">설계</a> · <a href="#checks">검증</a> · <a href="#run">실행</a></p>
 
 칩과 카메라 모듈을 컨베이어로 이송하며 상단과 양쪽 측면을 촬영합니다. 부품을 분류한 뒤에도 **어느 핀이 누락됐고 어떤 사진을 근거로 판정했는지** 검사 이력에서 다시 확인할 수 있습니다.
 
@@ -41,6 +41,20 @@
 | 측면 영상 검사 | 기울기와 배율을 보정하고 핀 번호, 누락 위치, 판정 근거를 영상에 표시 | [OpenCV 검사](vision/runtime/side_inspection/inspection.cpp) |
 | 결과 저장·조회 | 검사 회차에 카메라별 결과·불량 상세·사진 경로를 연결하고 MFC와 Flask에 목록 및 CSV 조회 API 제공 | [저장 서비스](server/api/src/Manufacturing.Server/Services/InspectionSubmissionSaveService.cs) · [조회 API](server/api/src/Manufacturing.Server/Controllers/) |
 | Raspberry Pi 배포 | API·Flask·MySQL을 Pi로 이전하고 ARM64 설치 묶음, 환경 설정과 서비스 등록 자동화 | [배포 도구](server/pi_migration/) |
+
+<a name="history"></a>
+
+### 🔗 팀 저장소 개발 이력
+
+팀 개발 계정 [woozz517](https://github.com/woozz517) · [커밋 전체 보기](https://github.com/smlee11-hash/Moble-2nd-Team-Project/commits/main/?author=woozz517)
+
+| 변경 내용 | 작성한 커밋 |
+| --- | --- |
+| C++ 측면 핀 검사와 ASP.NET Core 조회 API 구현 | [`68e40c3`](https://github.com/smlee11-hash/Moble-2nd-Team-Project/commit/68e40c32b26dcdee795cbf2113fde49e25284c7c) |
+| 검사 결과와 사진 저장, 요청 재전송 처리 | [`fefa284`](https://github.com/smlee11-hash/Moble-2nd-Team-Project/commit/fefa284c7b5f2ea8bd394c860a30786d16a3c367) |
+| Raspberry Pi 설치 도구와 설정 시험 추가 | [`ad11797`](https://github.com/smlee11-hash/Moble-2nd-Team-Project/commit/ad11797349af51f372f5e67d8c83930572d7ef68) |
+
+측면 검사와 조회 API는 팀원 `smlee11-hash`가 작성한 [통합 PR #6](https://github.com/smlee11-hash/Moble-2nd-Team-Project/pull/6)을 통해 팀 저장소의 `main` 브랜치에 병합됐습니다.
 
 <a name="design"></a>
 
