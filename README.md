@@ -14,6 +14,18 @@
 
 ## 🎬 시연
 
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=IWfzISdm600"><img src="docs/images/demo-preview.jpg" alt="ManufacturingInspection 시연 영상 재생 · 컨베이어 위 MCP3008과 MFC의 11번·14번 핀 누락 판정" width="640"></a><br>
+  <a href="https://www.youtube.com/watch?v=IWfzISdm600"><strong>▶ YouTube에서 전체 시연 보기 · 06:25</strong></a>
+</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=IWfzISdm600&amp;t=38s">00:38 정상 부품 검사</a> ·
+  <a href="https://www.youtube.com/watch?v=IWfzISdm600&amp;t=81s">01:21 핀 누락 검출</a> ·
+  <a href="https://www.youtube.com/watch?v=IWfzISdm600&amp;t=272s">04:32 검사 사진과 판정 조회</a> ·
+  <a href="https://www.youtube.com/watch?v=IWfzISdm600&amp;t=300s">05:00 CSV 내보내기</a>
+</p>
+
 <table>
 <tr>
 <td width="50%" align="center"><a href="docs/images/mfc-pass.png"><img src="docs/images/mfc-pass.png" alt="정상 판정 화면" width="100%"></a></td>
