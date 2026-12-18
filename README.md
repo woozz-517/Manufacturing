@@ -52,21 +52,18 @@
 | --- | --- | --- |
 | 측면 영상 검사 | 기울기와 배율을 보정하고 핀 번호, 누락 위치, 판정 근거를 영상에 표시 | [OpenCV 검사](vision/runtime/side_inspection/inspection.cpp) |
 | 결과 저장·조회 | 검사 회차에 카메라별 결과·불량 상세·사진 경로를 연결하고 MFC와 Flask에 목록 및 CSV 조회 API 제공 | [저장 서비스](server/api/src/Manufacturing.Server/Services/InspectionSubmissionSaveService.cs) · [조회 API](server/api/src/Manufacturing.Server/Controllers/) |
-| Raspberry Pi 배포 | API·Flask·MySQL을 Pi로 이전하고 ARM64 설치 묶음, 환경 설정과 서비스 등록 자동화 | [배포 도구](server/pi_migration/) |
+| Raspberry Pi 배포 | API·Flask·MySQL을 Pi로 이전하고 ARM64 설치 묶음, 환경 설정과 서비스 등록 자동화 | [배포 도구](server/pi_migration/) · [구현 커밋](https://github.com/smlee11-hash/Moble-2nd-Team-Project/commit/ad11797349af51f372f5e67d8c83930572d7ef68) |
 
 <a name="history"></a>
 
-### 🔗 팀 저장소 개발 이력
+### 🔗 주요 기능과 개발 이력
 
-팀 개발 계정 [woozz517](https://github.com/woozz517) · [커밋 전체 보기](https://github.com/smlee11-hash/Moble-2nd-Team-Project/commits/main/?author=woozz517)
-
-| 변경 내용 | 작성한 커밋 |
+| 기능 | [woozz517](https://github.com/woozz517) 작성 커밋 |
 | --- | --- |
-| C++ 측면 핀 검사와 ASP.NET Core 조회 API 구현 | [`68e40c3`](https://github.com/smlee11-hash/Moble-2nd-Team-Project/commit/68e40c32b26dcdee795cbf2113fde49e25284c7c) |
-| 검사 결과와 사진 저장, 요청 재전송 처리 | [`fefa284`](https://github.com/smlee11-hash/Moble-2nd-Team-Project/commit/fefa284c7b5f2ea8bd394c860a30786d16a3c367) |
-| Raspberry Pi 설치 도구와 설정 시험 추가 | [`ad11797`](https://github.com/smlee11-hash/Moble-2nd-Team-Project/commit/ad11797349af51f372f5e67d8c83930572d7ef68) |
+| 측면 핀 검사 | [MCP3008의 누락 핀 검출과 검사 이력 조회 API 구현](https://github.com/smlee11-hash/Moble-2nd-Team-Project/commit/68e40c32b26dcdee795cbf2113fde49e25284c7c) |
+| 검사 결과 저장 | [검사 사진과 판정 저장, 중복 요청과 재전송 처리](https://github.com/smlee11-hash/Moble-2nd-Team-Project/commit/fefa284c7b5f2ea8bd394c860a30786d16a3c367) |
 
-측면 검사와 조회 API는 팀원 `smlee11-hash`가 작성한 [통합 PR #6](https://github.com/smlee11-hash/Moble-2nd-Team-Project/pull/6)을 통해 팀 저장소의 `main` 브랜치에 병합됐습니다.
+측면 검사와 조회 API는 팀원 `smlee11-hash`가 연 [통합 PR #6](https://github.com/smlee11-hash/Moble-2nd-Team-Project/pull/6)으로 병합됐습니다. [작성 커밋 전체 보기](https://github.com/smlee11-hash/Moble-2nd-Team-Project/commits/main/?author=woozz517)
 
 <a name="design"></a>
 
