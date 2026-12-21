@@ -1,4 +1,4 @@
-<h1 align="center">🔍 Manufacturing</h1>
+<h1 align="center">🔍 Manufacturing — MFC·OpenCV 기반 전자 부품 핀 누락 검사 및 자동 분류 시스템</h1>
 
 <p align="center"><strong>전자 부품 영상 검사·자동 분류 시스템</strong></p>
 
