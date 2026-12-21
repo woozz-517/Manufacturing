@@ -122,39 +122,90 @@
 
 ## 🚀 실행 방법
 
-각 항목은 저장소 루트에서 시작합니다. 카메라 없이 설정 시험만 실행하려면 다음 명령을 사용합니다.
+실물 장비 없이도 검사 영상 처리와 이력 조회를 시험할 수 있습니다. 상단 검사까지 재현할 때만 아래의 모델과 검증 사진을 추가로 준비합니다. 각 항목은 Windows PowerShell에서 저장소 루트를 기준으로 시작합니다.
+
+### 검사 PC와 MFC 빌드
+
+Visual Studio 2022의 C++ 데스크톱 개발 도구, MFC, CMake와 OpenCV 4.13.0 x64(vc16)를 사용합니다. `-OpenCvRoot`에는 `OpenCVConfig.cmake`가 있는 폴더를 지정합니다.
+
+```powershell
+.\integration\pc\build.ps1 -OpenCvRoot 'C:\opencv\build'
+```
+
+빌드 후 아래 명령으로 합성 영상을 이용한 전송 이미지 처리와 전송 대기 파일 이동을 시험합니다. 결과는 실행할 때마다 새 임시 폴더에 저장됩니다.
+
+```powershell
+$runId = [guid]::NewGuid().ToString('N')
+.\build\pc\Release\transfer_image_checks.exe . "$env:TEMP\images-$runId"
+.\build\pc\Release\outbox_move_checks.exe "$env:TEMP\outbox-$runId"
+```
+
+### 저장 사진으로 상단 검사 재현
+
+아래 파일은 팀 저장소에서 같은 버전으로 내려받습니다. 폴더가 없으면 만들고 파일 이름은 그대로 유지합니다.
+
+| 팀 원본 | 이 저장소에서 저장할 폴더 |
+| --- | --- |
+| [top_yolo_46fd595.onnx](https://github.com/smlee11-hash/Moble-2nd-Team-Project/blob/fed3c7ef30ca4fdc73b14024bc854addc7a2fa22/integration/pc/assets/top_yolo_46fd595.onnx) | `integration/pc/assets/` |
+| [camera_normal_1792387433975769.jpg](https://github.com/smlee11-hash/Moble-2nd-Team-Project/blob/fed3c7ef30ca4fdc73b14024bc854addc7a2fa22/vision/top_yolo/dataset/images/val/camera_normal_1792387433975769.jpg) | `vision/top_yolo/dataset/images/val/` |
+| [mcp3008_normal_1792388239113560.jpg](https://github.com/smlee11-hash/Moble-2nd-Team-Project/blob/fed3c7ef30ca4fdc73b14024bc854addc7a2fa22/vision/top_yolo/dataset/images/val/mcp3008_normal_1792388239113560.jpg) | `vision/top_yolo/dataset/images/val/` |
+
+```powershell
+.\build\pc\Release\pipeline_checks.exe .
+```
+
+상단은 카메라 모듈과 MCP3008 사진을 YOLO26n으로 검사하고, 측면은 모의 입력으로 처리합니다. 위 조합에서 `PASS 52 PC pipeline checks`를 확인했습니다. 실제 카메라와 분류 장치는 사용하지 않습니다.
+
+모델은 [Ultralytics AGPL-3.0](https://www.ultralytics.com/license) 표기가 있는 팀 학습본입니다. [검사 설정](integration/pc/config/yolo.yml)에 지정된 파일을 사용합니다.
+
+### 검사 결과 API와 조회 웹
+
+API와 웹은 카메라나 YOLO 모델 없이 실행할 수 있습니다.
+
+1. 비어 있는 MySQL 8.0 환경에서 [schema.sql](server/database/schema.sql)을 실행합니다. 생성된 `component_inspection` DB를 조회할 계정을 준비합니다.
+2. [appsettings.Local.example.json](server/api/src/Manufacturing.Server/appsettings.Local.example.json)을 같은 폴더에 `appsettings.Local.json`으로 복사합니다. `ConnectionStrings.InspectionDb`의 포트·계정·비밀번호를 실제 환경에 맞추고 `InspectionImages.RootPath`에 이미지 폴더를 지정합니다. 예시 포트는 `13306`입니다.
+3. .NET 8 SDK로 **저장소 루트에서 먼저 빌드**한 뒤 API를 실행합니다.
+
+```powershell
+dotnet build .\server\api\src\Manufacturing.Server\Manufacturing.Server.csproj
+Set-Location .\server\api\src\Manufacturing.Server
+dotnet ..\..\build\bin\Debug\net8.0\Manufacturing.Server.dll --urls http://127.0.0.1:5000
+```
+
+> `server/api`에서 빌드를 시작하면 [global.json](server/api/global.json)의 .NET 9 SDK 설정이 적용됩니다. 위 명령은 저장소 루트에서 SDK 8.0.428로 빌드하는 경로입니다.
+
+API가 실행 중인 상태에서 **새 PowerShell 창**을 열고 저장소 루트에서 Flask를 시작합니다.
+
+```powershell
+Set-Location .\server\flask_app
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run.py
+```
+
+[조회 화면](http://127.0.0.1:5001/)을 엽니다. API 주소를 바꾼 경우 [.env.example](server/flask_app/.env.example)을 `.env`로 복사해 `API_BASE_URL`을 맞춥니다.
+
+| 확인할 항목 | 주소 | 정상 응답 |
+| --- | --- | --- |
+| API 실행 | [서버 상태](http://127.0.0.1:5000/api/v1/health) | HTTP 200 |
+| API와 MySQL 연결 | [DB 상태](http://127.0.0.1:5000/api/v1/database/health) | `CONNECTED` |
+| 웹에서 API를 통한 DB 조회 | [웹 연결 상태](http://127.0.0.1:5001/api/ready) | `database: connected` |
+
+새 DB에는 검사 이력이 없습니다. 이때 최신 검사 조회는 `404 NO_INSPECTIONS`를 반환합니다. 예시 설정에서는 검사 결과 저장이 꺼져 있습니다.
+
+<details>
+<summary>Raspberry Pi 배포 설정 시험과 Arduino 빌드</summary>
+
+Pi 없이 PC에서 배포 설정을 시험합니다.
 
 ```powershell
 python -m unittest discover -s server/pi_migration/tests
 ```
 
-### 검사 결과 API
-
-1. MySQL 8에서 `server/database/schema.sql`을 실행해 `component_inspection` DB를 만듭니다.
-2. `server/api/src/Manufacturing.Server/appsettings.Local.example.json`을 같은 폴더에 `appsettings.Local.json`으로 복사하고 DB 접속 정보와 이미지 저장 경로를 입력합니다. (저장소에는 올리지 않습니다.)
-3. .NET 8 SDK로 실행합니다.
+Mega 2560 펌웨어는 Arduino CLI, Arduino AVR Boards와 Servo 라이브러리를 준비합니다. 저장소 경로에 공백이 없도록 하고 상대 경로를 처리하는 전용 스크립트로 빌드합니다. 이 명령은 보드에 업로드하지 않습니다.
 
 ```powershell
-cd server/api
-dotnet run --project src/Manufacturing.Server/Manufacturing.Server.csproj
-# 상태 확인: http://127.0.0.1:5000/api/v1/health
+.\arduino\integration\main_aux_sorting\compile.ps1
 ```
 
-`server/api/examples/*.http` 파일로 각 API를 호출해 볼 수 있습니다.
-
-### 사무실 웹 (Flask)
-
-```powershell
-cd server/flask_app
-python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-copy .env.example .env     # API_BASE_URL 설정
-.venv\Scripts\python run.py
-```
-
-### 검사 PC · HMI
-
-- `integration/pc/build.ps1`로 CMake·OpenCV 기반 검사 프로그램을 빌드합니다.
-- 상단 YOLO 검사를 실행하려면 [클래스 정의](vision/top_yolo/dataset/data.yaml)와 호환되는 ONNX 모델을 `integration/pc/assets/`에 두고, [YOLO 설정](integration/pc/config/yolo.yml)의 `model` 경로를 지정합니다. API와 Flask 조회 웹은 별도로 실행할 수 있습니다.
-- `mfc/ManufacturingHMI.sln`은 Visual Studio 2022(MFC)로 빌드합니다.
-- Arduino 코드는 Arduino IDE에서 Mega 2560을 선택해 업로드합니다. (`arduino/integration/main_aux_sorting`)
+</details>
