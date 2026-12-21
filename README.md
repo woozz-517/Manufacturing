@@ -71,17 +71,7 @@
 
 ### 검사와 이력 조회를 연결하는 구조
 
-```mermaid
-flowchart TD
-    A["상단 카메라 · YOLO"] --> C["Windows 검사 PC"]
-    B["좌우 카메라 · OpenCV"] --> C
-    C --> D["Arduino Mega · 컨베이어와 분류 장치"]
-    C -->|"검사 결과와 사진"| E["Raspberry Pi · ASP.NET Core"]
-    E --> F["MySQL · 판정과 파일 경로"]
-    E --> G["이미지 파일"]
-    H["MFC 현장 화면"] <-->|API| E
-    I["Flask 조회 웹"] <-->|API| E
-```
+![검사 PC의 단계별 판정과 Arduino Mega의 분류 제어, Raspberry Pi의 사진 및 검사 이력 저장·조회 구조](docs/images/inspection-system.png)
 
 검사 PC에서 부품별로 상단·좌측·우측 사진과 판정을 묶어 서버로 보냅니다. 사진은 파일로, 판정과 파일 경로는 MySQL에 저장해 MFC 화면과 Flask 웹에서 같은 검사 이력을 조회할 수 있습니다.
 
