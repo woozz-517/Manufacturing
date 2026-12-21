@@ -1,4 +1,4 @@
-<h1 align="center">🔍 ManufacturingInspection</h1>
+<h1 align="center">🔍 Manufacturing</h1>
 
 <p align="center"><strong>전자 부품 영상 검사·자동 분류 시스템</strong></p>
 
@@ -15,7 +15,7 @@
 ## 🎬 시연
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=IWfzISdm600"><img src="docs/images/demo-preview.jpg" alt="ManufacturingInspection 시연 영상 재생 · 컨베이어 위 MCP3008과 MFC의 11번·14번 핀 누락 판정" width="640"></a><br>
+  <a href="https://www.youtube.com/watch?v=IWfzISdm600"><img src="docs/images/demo-preview.jpg" alt="Manufacturing 시연 영상 재생 · 컨베이어 위 MCP3008과 MFC의 11번·14번 핀 누락 판정" width="640"></a><br>
   <a href="https://www.youtube.com/watch?v=IWfzISdm600"><strong>▶ YouTube에서 전체 시연 보기 · 06:25</strong></a>
 </p>
 
