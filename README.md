@@ -34,7 +34,7 @@
 <tr><td align="center">정상 판정 화면</td><td align="center">MCP3008 우측 11번·14번 핀 누락</td></tr>
 </table>
 
-오른쪽 화면의 빨간 상자는 MCP3008의 11번과 14번 핀이 있어야 할 자리입니다. 검사 이력에서 해당 부품을 선택하면 번호와 원본 사진을 함께 확인할 수 있습니다.
+화면의 핀 번호는 이 프로젝트에서 정한 [검사 위치 번호](vision/runtime/side_inspection/inspection.cpp#L16-L18)입니다. 좌측은 1번부터 8번까지, 우측은 9번부터 16번까지입니다. 오른쪽 화면의 빨간 상자 두 개는 11번과 14번 핀이 빠진 자리입니다. 검사 이력에서 해당 부품을 선택하면 번호와 원본 사진을 함께 확인할 수 있습니다.
 
 <table>
 <tr>
@@ -90,6 +90,8 @@ flowchart TD
 첫 번째로 보이는 핀부터 번호를 매기면 맨 끝 핀이 빠졌을 때 두 번째 핀을 첫 번째로 잘못 읽습니다. 이 경우 빠진 핀의 개수는 맞아도 표시된 위치는 틀립니다.
 
 그래서 칩 몸통 양 끝과 핀 간격을 기준으로 각 핀이 있을 자리를 먼저 잡았습니다. 촬영 각도에 따라 가로·세로 배율을 따로 맞추고, 반사광을 핀으로 잘못 읽지 않도록 [핀의 시작점과 줄기, 주변과의 밝기 차이](vision/runtime/side_inspection/inspection.cpp#L104-L174)를 함께 확인했습니다. 끝 핀이 빠진 것으로 보이는데 몸통 양 끝이 불분명하면 [핀 번호 판정을 보류](vision/runtime/side_inspection/inspection.cpp#L373-L386)합니다.
+
+측면 검사 결과가 보류(`HOLD`)이고 다른 불량이 없으면 [보조 컨베이어를 불량품 배출 방향과 반대로 돌려](sorting/bench/aux_sensorless_main_bridge_D11/aux_sensorless_main_bridge_D11.ino#L360-L382) 보류품을 분리합니다. 상단 검사에서 라벨 불량이 확인되면 라벨 불량 경로를 유지합니다. 라벨이 정상이고 한쪽은 핀 누락, 다른 쪽은 보류라면 [분류 경로를 선택할 때까지 대기합니다](arduino/bench/main_sorting_test/main_sorting_test.ino#L487-L503).
 
 ### 같은 부품의 결과가 두 번 전송되면
 
