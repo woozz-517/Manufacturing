@@ -1,7 +1,5 @@
 <h1 align="center">🔍 Manufacturing — MFC·OpenCV 기반 전자 부품 핀 누락 검사 및 자동 분류 시스템</h1>
 
-<p align="center"><strong>전자 부품 영상 검사·자동 분류 시스템</strong></p>
-
 <p align="center"><img alt="C++" src="https://img.shields.io/badge/C%2B%2B-00599C?style=flat&amp;logo=cplusplus&amp;logoColor=white"> <img alt="OpenCV" src="https://img.shields.io/badge/OpenCV-5150BA?style=flat&amp;logo=opencv&amp;logoColor=white"> <img alt="ASP.NET Core" src="https://img.shields.io/badge/ASP.NET%20Core-512BD4?style=flat&amp;logo=dotnet&amp;logoColor=white"> <img alt="MySQL" src="https://img.shields.io/badge/MySQL-336884?style=flat&amp;logo=mysql&amp;logoColor=white"> <img alt="Raspberry Pi" src="https://img.shields.io/badge/Raspberry%20Pi-A22846?style=flat&amp;logo=raspberrypi&amp;logoColor=white"> <img alt="Flask" src="https://img.shields.io/badge/Flask-303641?style=flat&amp;logo=flask&amp;logoColor=white"></p>
 
 <p align="center">2026.10.16 – 10.28 · 6인 팀 · 측면 비전 검사, 결과 API, Raspberry Pi 배포</p>
